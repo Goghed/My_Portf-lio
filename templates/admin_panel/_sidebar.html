@@ -1,0 +1,44 @@
+<aside class="sidebar">
+  <div class="sidebar-logo">Ed<span>.</span>Carlos</div>
+
+  <a class="nav-item {% if section == 'dashboard' %}active{% endif %}" href="{% url 'admin_panel' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item {% if section == 'profile' %}active{% endif %}" href="{% url 'admin_profile' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Perfil
+  </a>
+  <a class="nav-item {% if section == 'projects' %}active{% endif %}" href="{% url 'admin_projects' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    Projetos
+  </a>
+  <a class="nav-item {% if section == 'skills' %}active{% endif %}" href="{% url 'admin_skills' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7L2 9l7-1z"/></svg>
+    Skills
+  </a>
+  <a class="nav-item {% if section == 'experience' %}active{% endif %}" href="{% url 'admin_experience' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+    Experiência
+  </a>
+  <a class="nav-item {% if section == 'education' %}active{% endif %}" href="{% url 'admin_education' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+    Formação
+  </a>
+  <a class="nav-item {% if section == 'messages' %}active{% endif %}" href="{% url 'admin_messages' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Mensagens
+    {% if unread_messages %}<span style="background:var(--red);color:#fff;font-size:9px;padding:1px 6px;border-radius:20px;margin-left:auto;">{{ unread_messages }}</span>{% endif %}
+  </a>
+  <a class="nav-item" href="/" target="_blank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Ver site
+  </a>
+
+  <div class="sidebar-footer">
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-logout">Sair da conta</button>
+    </form>
+  </div>
+</aside>

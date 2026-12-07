@@ -1,0 +1,86 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mensagens — Painel Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--bg:#07071a;--card:#0d0d28;--surface:#111132;--violet:#8b5cf6;--vdark:#7c3aed;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--red:#f87171;--txt:#f1f5f9;--txt2:#94a3b8;--muted:#475569;--border:#ffffff0f;}
+    body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;display:flex;min-height:100vh;}
+    .sidebar{width:220px;flex-shrink:0;background:var(--card);border-right:0.5px solid var(--border);display:flex;flex-direction:column;padding:20px 0;}
+    .sidebar-logo{padding:0 20px 20px;font-size:16px;font-weight:700;border-bottom:0.5px solid var(--border);margin-bottom:12px;}
+    .sidebar-logo span{color:var(--violet);}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:13px;color:var(--txt2);text-decoration:none;transition:all .2s;border:none;background:none;width:100%;text-align:left;cursor:pointer;}
+    .nav-item:hover{background:#ffffff05;color:var(--txt);}
+    .nav-item.active{background:#8b5cf618;color:var(--violet);border-right:2px solid var(--violet);}
+    .nav-item svg{width:16px;height:16px;flex-shrink:0;}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:0.5px solid var(--border);}
+    .btn-logout{width:100%;background:transparent;border:0.5px solid var(--border);color:var(--muted);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;transition:all .2s;font-family:inherit;}
+    .btn-logout:hover{border-color:var(--red);color:var(--red);}
+    a{text-decoration:none;}
+
+    .main{flex:1;overflow-y:auto;padding:28px 32px;}
+    .page-title{font-size:20px;font-weight:700;margin-bottom:24px;}
+
+    .msg-list{display:flex;flex-direction:column;gap:12px;}
+    .msg-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:20px;cursor:pointer;transition:border .2s;}
+    .msg-card:hover{border-color:#8b5cf640;}
+    .msg-card.expanded .msg-body{display:block;}
+    .msg-header{display:flex;align-items:center;gap:12px;}
+    .msg-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1e1b4b,#312e81);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#c4b5fd;flex-shrink:0;}
+    .msg-meta{flex:1;}
+    .msg-name{font-size:14px;font-weight:600;color:var(--txt);}
+    .msg-subject{font-size:12px;color:var(--txt2);margin-top:2px;}
+    .msg-date{font-size:11px;color:var(--muted);white-space:nowrap;}
+    .msg-email{font-size:11px;color:var(--cyan);margin-top:1px;}
+    .msg-body{display:none;margin-top:16px;padding-top:16px;border-top:0.5px solid var(--border);font-size:13px;color:var(--txt2);line-height:1.7;white-space:pre-wrap;}
+    .msg-footer{display:flex;align-items:center;gap:10px;margin-top:14px;}
+    .btn-reply{display:inline-flex;align-items:center;gap:6px;background:#8b5cf618;color:var(--violet);border:0.5px solid #8b5cf630;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;text-decoration:none;transition:all .2s;}
+    .btn-reply:hover{background:#8b5cf630;}
+    .empty{text-align:center;padding:60px;color:var(--muted);font-size:14px;}
+  </style>
+</head>
+<body>
+
+{% include 'admin_panel/_sidebar.html' %}
+
+<div class="main">
+  <div class="page-title">Mensagens</div>
+
+  {% if messages %}
+  <div class="msg-list">
+    {% for msg in messages %}
+    <div class="msg-card" onclick="toggleMsg(this)">
+      <div class="msg-header">
+        <div class="msg-avatar">{{ msg.name|slice:":1"|upper }}</div>
+        <div class="msg-meta">
+          <div class="msg-name">{{ msg.name }}</div>
+          <div class="msg-email">{{ msg.email }}</div>
+          <div class="msg-subject">{{ msg.subject }}</div>
+        </div>
+        <div class="msg-date">{{ msg.created_at|date:"d/m/Y H:i" }}</div>
+      </div>
+      <div class="msg-body">{{ msg.message }}
+        <div class="msg-footer">
+          <a class="btn-reply" href="mailto:{{ msg.email }}?subject=Re: {{ msg.subject }}">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h10a8 8 0 0 1 8 8v2"/><polyline points="3 10 9 4 3 10 9 16"/></svg>
+            Responder
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">Nenhuma mensagem ainda.</div>
+  {% endif %}
+</div>
+
+<script>
+function toggleMsg(card){ card.classList.toggle('expanded'); }
+</script>
+</body>
+</html>

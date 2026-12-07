@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site.owner_name }} — Portfólio{% endblock %}</title>
+  <meta name="description" content="{{ site.meta_description }}">
+  <meta property="og:title" content="{{ site.owner_name }} — Portfólio">
+  <meta property="og:description" content="{{ site.meta_description }}">
+  <meta name="theme-color" content="#07071a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar" id="navbar">
+  <a href="{% url 'home' %}" class="nav-logo">{{ site.owner_name|default:"Ed" }}<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="{% url 'home' %}#sobre" data-i18n="nav_sobre">Sobre</a></li>
+    <li><a href="{% url 'home' %}#projetos" data-i18n="nav_projetos">Projetos</a></li>
+    <li><a href="{% url 'home' %}#skills" data-i18n="nav_skills">Skills</a></li>
+    <li><a href="{% url 'home' %}#experiencia" data-i18n="nav_experiencia">Experiência</a></li>
+    <li><a href="{% url 'home' %}#educacao" data-i18n="nav_educacao">Formação</a></li>
+    <li><a href="{% url 'home' %}#contato" data-i18n="nav_contato">Contato</a></li>
+    <li class="lang-switcher">
+      <button class="lang-flag active" data-lang="pt" title="Português">
+        <svg width="22" height="15" viewBox="0 0 22 15" style="display:block;border-radius:3px;">
+          <rect width="22" height="15" fill="#009c3b"/>
+          <polygon points="11,1.5 20.5,7.5 11,13.5 1.5,7.5" fill="#fedf00"/>
+          <circle cx="11" cy="7.5" r="3.8" fill="#002776"/>
+          <path d="M7.8,6.4 Q11,5.2 14.2,6.4" stroke="#fff" stroke-width="0.6" fill="none"/>
+        </svg>
+      </button>
+      <button class="lang-flag" data-lang="en" title="English">
+        <svg width="22" height="15" viewBox="0 0 22 15" style="display:block;border-radius:3px;">
+          <rect width="22" height="15" fill="#B22234"/>
+          <rect y="1.15" width="22" height="1.15" fill="#fff"/>
+          <rect y="3.46" width="22" height="1.15" fill="#fff"/>
+          <rect y="5.77" width="22" height="1.15" fill="#fff"/>
+          <rect y="8.08" width="22" height="1.15" fill="#fff"/>
+          <rect y="10.38" width="22" height="1.15" fill="#fff"/>
+          <rect y="12.69" width="22" height="1.15" fill="#fff"/>
+          <rect width="9" height="8.08" fill="#3C3B6E"/>
+        </svg>
+      </button>
+      <button class="lang-flag" data-lang="es" title="Español">
+        <svg width="22" height="15" viewBox="0 0 22 15" style="display:block;border-radius:3px;">
+          <rect width="22" height="15" fill="#c60b1e"/>
+          <rect y="3.75" width="22" height="7.5" fill="#ffc400"/>
+        </svg>
+      </button>
+    </li>
+    {% if user.is_authenticated %}
+      <li><a href="{% url 'admin_panel' %}" class="btn-login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span data-i18n="nav_painel">Painel</span>
+      </a></li>
+    {% else %}
+      <li><a href="{% url 'login' %}" class="btn-login">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span data-i18n="nav_entrar">Entrar</span>
+      </a></li>
+    {% endif %}
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <p>© {% now "Y" %} {{ site.owner_name }}. Feito com Django &amp; 💜</p>
+</footer>
+
+<script>
+/* ── i18n ── */
+const TRANSLATIONS = {
+  pt: {
+    nav_sobre:'Sobre', nav_projetos:'Projetos', nav_skills:'Skills',
+    nav_experiencia:'Experiência', nav_educacao:'Formação', nav_contato:'Contato',
+    nav_entrar:'Entrar', nav_painel:'Painel',
+    hero_available:'Disponível para projetos',
+    hero_btn_projects:'Ver projetos ↓', hero_btn_cv:'Download CV ↗', hero_btn_contact:'Contato',
+    role_python:'Desenvolvedor Python', role_infra:'Analista de Infraestrutura de TI',
+    role_cyber:'Analista de Cibersegurança', role_red:'Pentester Red Team',
+    stat_experience:'Anos de experiência', stat_projects:'Projetos entregues', stat_certs:'Certificações',
+    section_projects:'Projetos', section_skills:'Skills', section_certs:'Certificações',
+    section_experience:'Experiência', section_educacao:'Formação Acadêmica', section_contact:'Contato',
+    projects_empty:'Projetos em breve.',
+    contact_name:'Nome', contact_email:'Email', contact_subject:'Assunto', contact_message:'Mensagem',
+    contact_ph_name:'Seu nome', contact_ph_email:'seu@email.com',
+    contact_ph_subject:'Sobre o que você quer falar?', contact_ph_message:'Sua mensagem...',
+    contact_btn:'Enviar mensagem →', contact_sending:'Enviando...',
+    contact_success:'✓ Mensagem enviada! Retornarei em breve.',
+    contact_error:'Erro ao enviar. Tente novamente.',
+    link_cv:'Currículo', link_cv_sub:'Download PDF',
+  },
+  en: {
+    nav_sobre:'About', nav_projetos:'Projects', nav_skills:'Skills',
+    nav_experiencia:'Experience', nav_educacao:'Education', nav_contato:'Contact',
+    nav_entrar:'Sign in', nav_painel:'Dashboard',
+    hero_available:'Available for projects',
+    hero_btn_projects:'View projects ↓', hero_btn_cv:'Download CV ↗', hero_btn_contact:'Contact',
+    role_python:'Python Developer', role_infra:'IT Infrastructure Analyst',
+    role_cyber:'Cybersecurity Analyst', role_red:'Red Team Pentester',
+    stat_experience:'Years of experience', stat_projects:'Projects delivered', stat_certs:'Certifications',
+    section_projects:'Projects', section_skills:'Skills', section_certs:'Certifications',
+    section_experience:'Experience', section_educacao:'Academic Education', section_contact:'Contact',
+    projects_empty:'Projects coming soon.',
+    contact_name:'Name', contact_email:'Email', contact_subject:'Subject', contact_message:'Message',
+    contact_ph_name:'Your name', contact_ph_email:'you@email.com',
+    contact_ph_subject:'What do you want to talk about?', contact_ph_message:'Your message...',
+    contact_btn:'Send message →', contact_sending:'Sending...',
+    contact_success:'✓ Message sent! I\'ll get back to you soon.',
+    contact_error:'Failed to send. Please try again.',
+    link_cv:'Resume', link_cv_sub:'Download PDF',
+  },
+  es: {
+    nav_sobre:'Sobre mí', nav_projetos:'Proyectos', nav_skills:'Habilidades',
+    nav_experiencia:'Experiencia', nav_educacao:'Formación', nav_contato:'Contacto',
+    nav_entrar:'Ingresar', nav_painel:'Panel',
+    hero_available:'Disponible para proyectos',
+    hero_btn_projects:'Ver proyectos ↓', hero_btn_cv:'Descargar CV ↗', hero_btn_contact:'Contacto',
+    role_python:'Desarrollador Python', role_infra:'Analista de Infraestructura TI',
+    role_cyber:'Analista de Ciberseguridad', role_red:'Pentester Red Team',
+    stat_experience:'Años de experiencia', stat_projects:'Proyectos entregados', stat_certs:'Certificaciones',
+    section_projects:'Proyectos', section_skills:'Habilidades', section_certs:'Certificaciones',
+    section_experience:'Experiencia', section_educacao:'Formación Académica', section_contact:'Contacto',
+    projects_empty:'Proyectos próximamente.',
+    contact_name:'Nombre', contact_email:'Email', contact_subject:'Asunto', contact_message:'Mensaje',
+    contact_ph_name:'Tu nombre', contact_ph_email:'tu@email.com',
+    contact_ph_subject:'¿De qué quieres hablar?', contact_ph_message:'Tu mensaje...',
+    contact_btn:'Enviar mensaje →', contact_sending:'Enviando...',
+    contact_success:'✓ ¡Mensaje enviado! Te responderé pronto.',
+    contact_error:'Error al enviar. Inténtalo de nuevo.',
+    link_cv:'Currículum', link_cv_sub:'Descargar PDF',
+  },
+};
+
+window.currentLang = 'pt';
+window.t = (key) => (TRANSLATIONS[window.currentLang] || TRANSLATIONS.pt)[key] || key;
+
+function applyLang(lang) {
+  const L = TRANSLATIONS[lang] || TRANSLATIONS.pt;
+  window.currentLang = lang;
+
+  // Static translations
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const v = L[el.dataset.i18n];
+    if (v !== undefined) el.innerHTML = v;
+  });
+
+  // Placeholder translations
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const v = L[el.dataset.i18nPh];
+    if (v !== undefined) el.placeholder = v;
+  });
+
+  // Dynamic DB content (data-pt / data-en / data-es)
+  document.querySelectorAll('[data-pt]').forEach(el => {
+    const v = el.dataset[lang] || el.dataset.pt;
+    if (v) el.textContent = v;
+  });
+
+  // Flag active state
+  document.querySelectorAll('.lang-flag').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === lang);
+  });
+
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang;
+  localStorage.setItem('portfolio_lang', lang);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  applyLang(localStorage.getItem('portfolio_lang') || 'pt');
+  document.querySelectorAll('.lang-flag').forEach(btn => {
+    btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+  });
+});
+
+/* ── Navbar scroll ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+const bars = document.querySelectorAll('.skill-bar-fill');
+const barObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('animate');
+      barObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+bars.forEach(b => barObserver.observe(b));
+
+const burger = document.getElementById('hamburger');
+const navLinks = document.querySelector('.nav-links');
+if (burger) {
+  burger.addEventListener('click', () => {
+    navLinks.style.display = navLinks.style.display === 'flex' ? 'none' : 'flex';
+    navLinks.style.flexDirection = 'column';
+    navLinks.style.position = 'absolute';
+    navLinks.style.top = '64px';
+    navLinks.style.left = '0';
+    navLinks.style.right = '0';
+    navLinks.style.background = '#07071aee';
+    navLinks.style.padding = '20px';
+    navLinks.style.borderBottom = '0.5px solid #ffffff0f';
+  });
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

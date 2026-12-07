@@ -1,0 +1,289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil — Painel Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--bg:#07071a;--card:#0d0d28;--surface:#111132;--violet:#8b5cf6;--vdark:#7c3aed;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--red:#f87171;--txt:#f1f5f9;--txt2:#94a3b8;--muted:#475569;--border:#ffffff0f;--bh:#8b5cf640;}
+    body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;display:flex;min-height:100vh;}
+
+    .sidebar{width:220px;flex-shrink:0;background:var(--card);border-right:0.5px solid var(--border);display:flex;flex-direction:column;padding:20px 0;}
+    .sidebar-logo{padding:0 20px 20px;font-size:16px;font-weight:700;color:var(--txt);border-bottom:0.5px solid var(--border);margin-bottom:12px;}
+    .sidebar-logo span{color:var(--violet);}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:13px;color:var(--txt2);text-decoration:none;transition:all .2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+    .nav-item:hover{background:#ffffff05;color:var(--txt);}
+    .nav-item.active{background:#8b5cf618;color:var(--violet);border-right:2px solid var(--violet);}
+    .nav-item svg{width:16px;height:16px;flex-shrink:0;}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:0.5px solid var(--border);}
+
+    .main{flex:1;overflow-y:auto;padding:28px 32px;max-width:860px;}
+    .page-title{font-size:20px;font-weight:700;margin-bottom:24px;}
+
+    .panel{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:24px;margin-bottom:16px;}
+    .panel-title{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:18px;text-transform:uppercase;letter-spacing:.06em;}
+
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+    .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+    .form-group label{font-size:12px;color:var(--txt2);font-weight:500;}
+    .form-group input,.form-group textarea,.form-group select{
+      background:var(--surface);border:0.5px solid var(--border);border-radius:8px;
+      padding:10px 12px;font-size:13px;color:var(--txt);font-family:inherit;
+      outline:none;transition:border .2s;width:100%;
+    }
+    .form-group input:focus,.form-group textarea:focus{border-color:var(--violet);}
+    .form-group textarea{resize:vertical;min-height:90px;}
+
+    .toggle-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:0.5px solid var(--border);}
+    .toggle-row:last-child{border-bottom:none;}
+    .toggle-label{font-size:13px;color:var(--txt);}
+    .toggle-sub{font-size:11px;color:var(--muted);}
+    .toggle{position:relative;width:40px;height:22px;flex-shrink:0;margin-left:auto;}
+    .toggle input{opacity:0;width:0;height:0;}
+    .toggle-slider{position:absolute;inset:0;background:#ffffff14;border-radius:20px;cursor:pointer;transition:.2s;}
+    .toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+    .toggle input:checked + .toggle-slider{background:var(--violet);}
+    .toggle input:checked + .toggle-slider::before{transform:translateX(18px);}
+
+    .avatar-preview{width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid var(--violet);}
+    .avatar-placeholder{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#1e1b4b,#312e81);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#c4b5fd;border:2px solid var(--violet);}
+    .file-input-wrap{display:flex;align-items:center;gap:14px;}
+    .file-label{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;font-size:12px;color:var(--txt2);cursor:pointer;transition:all .2s;}
+    .file-label:hover{border-color:var(--violet);color:var(--violet);}
+    input[type=file]{display:none;}
+
+    .btn-save{background:var(--vdark);color:#fff;border:none;border-radius:24px;padding:11px 28px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;}
+    .btn-save:hover{background:var(--violet);}
+    .save-msg{font-size:12px;color:var(--green);margin-left:12px;display:none;}
+
+    .btn-logout{width:100%;background:transparent;border:0.5px solid var(--border);color:var(--muted);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;transition:all .2s;font-family:inherit;}
+    .btn-logout:hover{border-color:#f87171;color:#f87171;}
+    a{text-decoration:none;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">Ed<span>.</span>Carlos</div>
+
+  <a class="nav-item {% if section == 'dashboard' %}active{% endif %}" href="{% url 'admin_panel' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item {% if section == 'profile' %}active{% endif %}" href="{% url 'admin_profile' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Perfil
+  </a>
+  <a class="nav-item {% if section == 'projects' %}active{% endif %}" href="{% url 'admin_projects' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    Projetos
+  </a>
+  <a class="nav-item {% if section == 'skills' %}active{% endif %}" href="{% url 'admin_skills' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7L2 9l7-1z"/></svg>
+    Skills
+  </a>
+  <a class="nav-item {% if section == 'experience' %}active{% endif %}" href="{% url 'admin_experience' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+    Experiência
+  </a>
+  <a class="nav-item {% if section == 'messages' %}active{% endif %}" href="{% url 'admin_messages' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Mensagens
+  </a>
+  <a class="nav-item" href="/" target="_blank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Ver site
+  </a>
+
+  <div class="sidebar-footer">
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-logout">Sair da conta</button>
+    </form>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-title">Perfil & Configurações</div>
+
+  <form id="profile-form" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <!-- Foto de perfil -->
+    <div class="panel">
+      <div class="panel-title">Foto de perfil</div>
+      <div class="file-input-wrap">
+        {% if site.profile_photo %}
+          <img class="avatar-preview" src="{{ site.profile_photo.url }}" id="avatar-img">
+        {% else %}
+          <div class="avatar-placeholder" id="avatar-placeholder">{{ site.owner_name|slice:":1" }}</div>
+        {% endif %}
+        <label class="file-label" for="profile_photo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Alterar foto
+        </label>
+        <input type="file" id="profile_photo" name="profile_photo" accept="image/*" onchange="previewAvatar(this)">
+      </div>
+    </div>
+
+    <!-- Informações pessoais -->
+    <div class="panel">
+      <div class="panel-title">Informações pessoais</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nome completo</label>
+          <input type="text" name="owner_name" value="{{ site.owner_name }}">
+        </div>
+        <div class="form-group">
+          <label>Título profissional 🇧🇷</label>
+          <input type="text" name="professional_title" value="{{ site.professional_title }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Bio / Sobre mim 🇧🇷</label>
+        <textarea name="bio">{{ site.bio }}</textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cidade</label>
+          <input type="text" name="city" value="{{ site.city }}">
+        </div>
+        <div class="form-group">
+          <label>Email de contato</label>
+          <input type="email" name="email" value="{{ site.email }}">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Telefone</label>
+          <input type="text" name="phone" value="{{ site.phone }}">
+        </div>
+        <div class="form-group">
+          <label>GitHub URL</label>
+          <input type="url" name="github_url" value="{{ site.github_url }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>LinkedIn URL</label>
+        <input type="url" name="linkedin_url" value="{{ site.linkedin_url }}">
+      </div>
+    </div>
+
+    <!-- Traduções -->
+    <div class="panel">
+      <div class="panel-title">Traduções do conteúdo</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Se deixar em branco, o site exibe o texto em português para todos os idiomas.</div>
+      <div class="form-group">
+        <label>Título profissional 🇺🇸 (English)</label>
+        <input type="text" name="professional_title_en" value="{{ site.professional_title_en }}" placeholder="Ex: Python Developer · Electronic Security">
+      </div>
+      <div class="form-group">
+        <label>Bio / About me 🇺🇸 (English)</label>
+        <textarea name="bio_en" placeholder="English version of your bio...">{{ site.bio_en }}</textarea>
+      </div>
+      <div class="form-group" style="margin-top:16px;">
+        <label>Título profissional 🇪🇸 (Español)</label>
+        <input type="text" name="professional_title_es" value="{{ site.professional_title_es }}" placeholder="Ex: Desarrollador Python · Seguridad Electrónica">
+      </div>
+      <div class="form-group">
+        <label>Bio / Sobre mí 🇪🇸 (Español)</label>
+        <textarea name="bio_es" placeholder="Versión en español de tu biografía...">{{ site.bio_es }}</textarea>
+      </div>
+    </div>
+
+    <!-- Currículo -->
+    <div class="panel">
+      <div class="panel-title">Currículo</div>
+      <div class="file-input-wrap">
+        {% if site.cv_file %}
+          <a href="{{ site.cv_file.url }}" target="_blank" style="font-size:12px;color:var(--violet);">📄 CV atual</a>
+        {% else %}
+          <span style="font-size:12px;color:var(--muted);">Nenhum CV enviado</span>
+        {% endif %}
+        <label class="file-label" for="cv_file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Enviar PDF
+        </label>
+        <input type="file" id="cv_file" name="cv_file" accept=".pdf">
+      </div>
+    </div>
+
+    <!-- SEO -->
+    <div class="panel">
+      <div class="panel-title">SEO</div>
+      <div class="form-group">
+        <label>Meta descrição (máx. 160 caracteres)</label>
+        <textarea name="meta_description" style="min-height:60px;" maxlength="160">{{ site.meta_description }}</textarea>
+      </div>
+    </div>
+
+    <!-- Configurações -->
+    <div class="panel">
+      <div class="panel-title">Configurações</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Disponível para projetos</div>
+          <div class="toggle-sub">Exibe o badge verde no hero</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" name="available_for_work" {% if site.available_for_work %}checked{% endif %}>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;padding-bottom:40px;">
+      <button type="submit" class="btn-save">Salvar alterações</button>
+      <span class="save-msg" id="save-msg">✓ Salvo com sucesso</span>
+    </div>
+  </form>
+</div>
+
+<script>
+function previewAvatar(input) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const placeholder = document.getElementById('avatar-placeholder');
+    let img = document.getElementById('avatar-img');
+    if (!img) {
+      img = document.createElement('img');
+      img.id = 'avatar-img';
+      img.className = 'avatar-preview';
+      if (placeholder) placeholder.replaceWith(img);
+    }
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+document.getElementById('profile-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.querySelector('.btn-save');
+  btn.textContent = 'Salvando...';
+  btn.disabled = true;
+
+  const fd = new FormData(this);
+  const res = await fetch('', { method: 'POST', body: fd });
+  const data = await res.json();
+
+  btn.textContent = 'Salvar alterações';
+  btn.disabled = false;
+
+  const msg = document.getElementById('save-msg');
+  if (data.ok) {
+    msg.style.color = 'var(--green)';
+    msg.textContent = '✓ Salvo com sucesso';
+  } else {
+    msg.style.color = 'var(--red)';
+    msg.textContent = '✗ Erro ao salvar';
+  }
+  msg.style.display = 'inline';
+  setTimeout(() => msg.style.display = 'none', 3000);
+});
+</script>
+</body>
+</html>

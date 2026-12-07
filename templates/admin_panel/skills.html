@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills — Painel Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--bg:#07071a;--card:#0d0d28;--surface:#111132;--violet:#8b5cf6;--vdark:#7c3aed;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--red:#f87171;--txt:#f1f5f9;--txt2:#94a3b8;--muted:#475569;--border:#ffffff0f;}
+    body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;display:flex;min-height:100vh;}
+    .sidebar{width:220px;flex-shrink:0;background:var(--card);border-right:0.5px solid var(--border);display:flex;flex-direction:column;padding:20px 0;}
+    .sidebar-logo{padding:0 20px 20px;font-size:16px;font-weight:700;border-bottom:0.5px solid var(--border);margin-bottom:12px;}
+    .sidebar-logo span{color:var(--violet);}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:13px;color:var(--txt2);text-decoration:none;transition:all .2s;border:none;background:none;width:100%;text-align:left;cursor:pointer;}
+    .nav-item:hover{background:#ffffff05;color:var(--txt);}
+    .nav-item.active{background:#8b5cf618;color:var(--violet);border-right:2px solid var(--violet);}
+    .nav-item svg{width:16px;height:16px;flex-shrink:0;}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:0.5px solid var(--border);}
+    .btn-logout{width:100%;background:transparent;border:0.5px solid var(--border);color:var(--muted);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;transition:all .2s;font-family:inherit;}
+    .btn-logout:hover{border-color:var(--red);color:var(--red);}
+    a{text-decoration:none;}
+
+    .main{flex:1;overflow-y:auto;padding:28px 32px;}
+    .page-title{font-size:20px;font-weight:700;margin-bottom:24px;}
+    .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+    .section-title{font-size:13px;font-weight:600;color:var(--txt2);text-transform:uppercase;letter-spacing:.06em;}
+    .btn-new{background:var(--vdark);color:#fff;border:none;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;}
+    .btn-new:hover{background:var(--violet);}
+
+    .panel{background:var(--card);border:0.5px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+    table{width:100%;border-collapse:collapse;}
+    th{font-size:11px;color:var(--muted);text-align:left;padding:12px 16px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;border-bottom:0.5px solid var(--border);}
+    td{font-size:13px;color:var(--txt2);padding:11px 16px;border-bottom:0.5px solid var(--border);}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:#ffffff03;}
+    .badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;}
+    .badge-on{background:#10b98118;color:var(--green);}
+    .badge-off{background:#ffffff08;color:var(--muted);}
+    .bar-wrap{width:100px;background:#ffffff08;border-radius:3px;height:4px;display:inline-block;vertical-align:middle;}
+    .bar-fill{height:100%;border-radius:3px;}
+    .row-actions{display:flex;gap:8px;}
+    .btn-edit,.btn-del{border:none;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .2s;}
+    .btn-edit{background:#8b5cf618;color:var(--violet);}
+    .btn-edit:hover{background:#8b5cf630;}
+    .btn-del{background:#f8717118;color:var(--red);}
+    .btn-del:hover{background:#f8717130;}
+
+    .modal-bg{position:fixed;inset:0;background:#00000080;display:none;align-items:center;justify-content:center;z-index:100;}
+    .modal-bg.open{display:flex;}
+    .modal{background:var(--card);border:0.5px solid var(--border);border-radius:16px;padding:28px;width:500px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+    .modal-title{font-size:16px;font-weight:700;margin-bottom:20px;}
+    .fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+    .fg label{font-size:11px;color:var(--txt2);font-weight:500;}
+    .fg input,.fg select{background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--txt);font-family:inherit;outline:none;width:100%;transition:border .2s;}
+    .fg input:focus,.fg select:focus{border-color:var(--violet);}
+    .fg select option{background:var(--surface);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .check-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);}
+    .check-row input{width:auto;}
+    .modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:0.5px solid var(--border);}
+    .btn-cancel{background:transparent;border:0.5px solid var(--border);color:var(--txt2);border-radius:20px;padding:8px 18px;font-size:13px;cursor:pointer;font-family:inherit;}
+    .btn-save{background:var(--vdark);color:#fff;border:none;border-radius:20px;padding:8px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+    .color-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+  </style>
+</head>
+<body>
+
+{% include 'admin_panel/_sidebar.html' %}
+
+<div class="main">
+  <div class="page-title">Skills & Certificações</div>
+
+  <!-- Skills -->
+  <div class="section-header">
+    <span class="section-title">Skills</span>
+    <button class="btn-new" onclick="openSkillModal()">+ Nova skill</button>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Nome</th><th>%</th><th>Barra</th><th>Cor</th><th>Status</th><th></th></tr></thead>
+      <tbody id="skills-tbody">
+        {% for s in skills %}
+        <tr id="skill-row-{{ s.pk }}">
+          <td>{{ s.name }}</td>
+          <td>{{ s.percentage }}%</td>
+          <td><div class="bar-wrap"><div class="bar-fill" style="width:{{ s.percentage }}%;background:{% if s.color == 'violet' %}#8b5cf6{% elif s.color == 'cyan' %}#06b6d4{% elif s.color == 'green' %}#10b981{% elif s.color == 'amber' %}#f59e0b{% else %}#ec4899{% endif %};"></div></div></td>
+          <td><span class="color-dot" style="background:{% if s.color == 'violet' %}#8b5cf6{% elif s.color == 'cyan' %}#06b6d4{% elif s.color == 'green' %}#10b981{% elif s.color == 'amber' %}#f59e0b{% else %}#ec4899{% endif %};"></span>{{ s.color }}</td>
+          <td><span class="badge {% if s.active %}badge-on{% else %}badge-off{% endif %}">{% if s.active %}Ativo{% else %}Inativo{% endif %}</span></td>
+          <td><div class="row-actions">
+            <button class="btn-edit" onclick="editSkill({{ s.pk }},'{{ s.name|escapejs }}',{{ s.percentage }},'{{ s.color }}',{{ s.active|lower }},{{ s.order }})">Editar</button>
+            <button class="btn-del" onclick="deleteSkill({{ s.pk }})">Deletar</button>
+          </div></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">Nenhuma skill ainda.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Certificações -->
+  <div class="section-header">
+    <span class="section-title">Certificações</span>
+    <button class="btn-new" onclick="openCertModal()">+ Nova certificação</button>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Nome</th><th>Emissor</th><th>Ano</th><th>Status</th><th></th></tr></thead>
+      <tbody id="certs-tbody">
+        {% for c in certs %}
+        <tr id="cert-row-{{ c.pk }}">
+          <td>{{ c.name }}</td>
+          <td>{{ c.issuer }}</td>
+          <td>{{ c.year }}</td>
+          <td><span class="badge {% if c.active %}badge-on{% else %}badge-off{% endif %}">{% if c.active %}Ativo{% else %}Inativo{% endif %}</span></td>
+          <td><div class="row-actions">
+            <button class="btn-edit" onclick="editCert({{ c.pk }},'{{ c.name|escapejs }}','{{ c.issuer|escapejs }}',{{ c.year }},'{{ c.credential_url }}','{{ c.badge_color }}',{{ c.active|lower }},{{ c.order }})">Editar</button>
+            <button class="btn-del" onclick="deleteCert({{ c.pk }})">Deletar</button>
+          </div></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:28px;">Nenhuma certificação ainda.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Skill -->
+<div class="modal-bg" id="skill-modal">
+  <div class="modal">
+    <div class="modal-title" id="skill-modal-title">Nova skill</div>
+    <form id="skill-form">
+      {% csrf_token %}
+      <input type="hidden" id="skill-id">
+      <div class="fg"><label>Nome</label><input type="text" name="name" id="sf-name" required></div>
+      <div class="form-row">
+        <div class="fg"><label>Percentual (0-100)</label><input type="number" name="percentage" id="sf-pct" min="0" max="100" value="80"></div>
+        <div class="fg"><label>Ordem</label><input type="number" name="order" id="sf-order" value="0"></div>
+      </div>
+      <div class="fg">
+        <label>Cor</label>
+        <select name="color" id="sf-color">
+          <option value="violet">Violet</option>
+          <option value="cyan">Cyan</option>
+          <option value="green">Verde</option>
+          <option value="amber">Amber</option>
+          <option value="pink">Rosa</option>
+        </select>
+      </div>
+      <label class="check-row"><input type="checkbox" name="active" id="sf-active" checked> Ativo</label>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeSkillModal()">Cancelar</button>
+        <button type="submit" class="btn-save">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Cert -->
+<div class="modal-bg" id="cert-modal">
+  <div class="modal">
+    <div class="modal-title" id="cert-modal-title">Nova certificação</div>
+    <form id="cert-form" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" id="cert-id">
+      <div class="fg"><label>Nome da certificação</label><input type="text" name="name" id="cf-name" required></div>
+      <div class="form-row">
+        <div class="fg"><label>Emissor</label><input type="text" name="issuer" id="cf-issuer" required></div>
+        <div class="fg"><label>Ano</label><input type="number" name="year" id="cf-year" value="2024"></div>
+      </div>
+      <div class="fg"><label>URL da credencial</label><input type="url" name="credential_url" id="cf-url"></div>
+      <div class="form-row">
+        <div class="fg"><label>Cor do badge (hex)</label><input type="text" name="badge_color" id="cf-color" value="#8b5cf6"></div>
+        <div class="fg"><label>Ordem</label><input type="number" name="order" id="cf-order" value="0"></div>
+      </div>
+      <div class="fg"><label>Imagem do badge (logo da instituição)</label><input type="file" name="badge_image" accept="image/*" style="color:var(--txt2)"></div>
+      <div class="fg"><label>Imagem do certificado</label><input type="file" name="certificate_image" accept="image/*" style="color:var(--txt2)"></div>
+      <label class="check-row"><input type="checkbox" name="active" id="cf-active" checked> Ativo</label>
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeCertModal()">Cancelar</button>
+        <button type="submit" class="btn-save">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+function openSkillModal(){ document.getElementById('skill-modal').classList.add('open'); }
+function closeSkillModal(){ document.getElementById('skill-modal').classList.remove('open'); document.getElementById('skill-form').reset(); document.getElementById('skill-id').value=''; document.getElementById('skill-modal-title').textContent='Nova skill'; }
+function openCertModal(){ document.getElementById('cert-modal').classList.add('open'); }
+function closeCertModal(){ document.getElementById('cert-modal').classList.remove('open'); document.getElementById('cert-form').reset(); document.getElementById('cert-id').value=''; document.getElementById('cert-modal-title').textContent='Nova certificação'; }
+
+function editSkill(pk,name,pct,color,active,order){
+  document.getElementById('skill-id').value=pk;
+  document.getElementById('skill-modal-title').textContent='Editar skill';
+  document.getElementById('sf-name').value=name;
+  document.getElementById('sf-pct').value=pct;
+  document.getElementById('sf-color').value=color;
+  document.getElementById('sf-active').checked=active;
+  document.getElementById('sf-order').value=order;
+  openSkillModal();
+}
+
+function editCert(pk,name,issuer,year,url,color,active,order){
+  document.getElementById('cert-id').value=pk;
+  document.getElementById('cert-modal-title').textContent='Editar certificação';
+  document.getElementById('cf-name').value=name;
+  document.getElementById('cf-issuer').value=issuer;
+  document.getElementById('cf-year').value=year;
+  document.getElementById('cf-url').value=url;
+  document.getElementById('cf-color').value=color;
+  document.getElementById('cf-active').checked=active;
+  document.getElementById('cf-order').value=order;
+  openCertModal();
+}
+
+document.getElementById('skill-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const pk = document.getElementById('skill-id').value;
+  const url = pk ? `/admin-panel/skills/salvar/${pk}/` : '/admin-panel/skills/salvar/';
+  const fd = new FormData(this);
+  const res = await fetch(url, {method:'POST', body:fd});
+  const data = await res.json();
+  if(data.ok){ closeSkillModal(); location.reload(); }
+});
+
+document.getElementById('cert-form').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const pk = document.getElementById('cert-id').value;
+  const url = pk ? `/admin-panel/skills/cert/salvar/${pk}/` : '/admin-panel/skills/cert/salvar/';
+  const fd = new FormData(this);
+  const res = await fetch(url, {method:'POST', body:fd});
+  const data = await res.json();
+  if(data.ok){ closeCertModal(); location.reload(); }
+});
+
+async function deleteSkill(pk){
+  if(!confirm('Deletar esta skill?')) return;
+  const fd = new FormData(); fd.append('csrfmiddlewaretoken', csrf);
+  const res = await fetch(`/admin-panel/skills/deletar/${pk}/`, {method:'POST', body:fd});
+  const data = await res.json();
+  if(data.ok) document.getElementById(`skill-row-${pk}`).remove();
+}
+
+async function deleteCert(pk){
+  if(!confirm('Deletar esta certificação?')) return;
+  const fd = new FormData(); fd.append('csrfmiddlewaretoken', csrf);
+  const res = await fetch(`/admin-panel/skills/cert/deletar/${pk}/`, {method:'POST', body:fd});
+  const data = await res.json();
+  if(data.ok) document.getElementById(`cert-row-${pk}`).remove();
+}
+
+document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', function(e){ if(e.target===this){ closeSkillModal(); closeCertModal(); } }));
+</script>
+</body>
+</html>

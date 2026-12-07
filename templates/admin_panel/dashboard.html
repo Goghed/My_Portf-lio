@@ -1,0 +1,293 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Admin — Portfólio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    :root{--bg:#07071a;--card:#0d0d28;--surface:#111132;--violet:#8b5cf6;--vdark:#7c3aed;--cyan:#06b6d4;--green:#10b981;--amber:#f59e0b;--red:#f87171;--txt:#f1f5f9;--txt2:#94a3b8;--muted:#475569;--border:#ffffff0f;--bh:#8b5cf640;}
+    body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;display:flex;min-height:100vh;}
+
+    .sidebar{width:220px;flex-shrink:0;background:var(--card);border-right:0.5px solid var(--border);display:flex;flex-direction:column;padding:20px 0;}
+    .sidebar-logo{padding:0 20px 20px;font-size:16px;font-weight:700;color:var(--txt);border-bottom:0.5px solid var(--border);margin-bottom:12px;}
+    .sidebar-logo span{color:var(--violet);}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:13px;color:var(--txt2);text-decoration:none;transition:all .2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;}
+    .nav-item:hover{background:#ffffff05;color:var(--txt);}
+    .nav-item.active{background:var(--violet)18;color:var(--violet);border-right:2px solid var(--violet);}
+    .nav-item svg{width:16px;height:16px;flex-shrink:0;}
+    .sidebar-footer{margin-top:auto;padding:16px 20px;border-top:0.5px solid var(--border);}
+
+    .main{flex:1;overflow-y:auto;padding:28px 32px;}
+    .page-title{font-size:20px;font-weight:700;margin-bottom:24px;}
+
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+    .metric{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:18px 20px;}
+    .metric-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+    .metric-value{font-size:26px;font-weight:700;color:var(--txt);}
+    .metric-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+    .grid2{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px;}
+    .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:12px;}
+
+    .panel{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:20px;}
+    .panel-title{font-size:13px;font-weight:600;color:var(--txt2);margin-bottom:16px;text-transform:uppercase;letter-spacing:.06em;}
+
+    .chart-wrap{height:200px;position:relative;}
+
+    .top-page-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border);}
+    .top-page-row:last-child{border-bottom:none;}
+    .top-page-path{font-size:12px;color:var(--txt2);font-family:monospace;}
+    .top-page-count{font-size:12px;font-weight:600;color:var(--violet);}
+
+    .device-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+    .device-label{font-size:12px;color:var(--txt2);width:70px;}
+    .device-bar-wrap{flex:1;background:#ffffff08;border-radius:3px;height:5px;overflow:hidden;}
+    .device-bar{height:100%;border-radius:3px;background:var(--violet);}
+    .device-pct{font-size:11px;color:var(--muted);width:35px;text-align:right;}
+
+    .country-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--border);}
+    .country-row:last-child{border-bottom:none;}
+    .country-name{font-size:12px;color:var(--txt2);}
+    .country-count{font-size:12px;font-weight:600;color:var(--cyan);}
+
+    .recent-table{width:100%;border-collapse:collapse;}
+    .recent-table th{font-size:11px;color:var(--muted);text-align:left;padding:0 0 10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;}
+    .recent-table td{font-size:12px;color:var(--txt2);padding:6px 0;border-bottom:0.5px solid var(--border);}
+    .recent-table tr:last-child td{border-bottom:none;}
+    .badge-device{font-size:10px;padding:2px 8px;border-radius:20px;background:var(--violet)18;color:var(--violet);}
+    .badge-device.mobile{background:#06b6d418;color:var(--cyan);}
+    .badge-device.tablet{background:#10b98118;color:var(--green);}
+
+    .btn-logout{width:100%;background:transparent;border:0.5px solid var(--border);color:var(--muted);border-radius:8px;padding:8px;font-size:12px;cursor:pointer;transition:all .2s;font-family:inherit;}
+    .btn-logout:hover{border-color:#f87171;color:#f87171;}
+
+    a{text-decoration:none;}
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">Ed<span>.</span>Carlos</div>
+
+  <a class="nav-item {% if section == 'dashboard' %}active{% endif %}" href="{% url 'admin_panel' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item {% if section == 'profile' %}active{% endif %}" href="{% url 'admin_profile' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    Perfil
+  </a>
+  <a class="nav-item {% if section == 'projects' %}active{% endif %}" href="{% url 'admin_projects' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+    Projetos
+  </a>
+  <a class="nav-item {% if section == 'skills' %}active{% endif %}" href="{% url 'admin_skills' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7L2 9l7-1z"/></svg>
+    Skills
+  </a>
+  <a class="nav-item {% if section == 'experience' %}active{% endif %}" href="{% url 'admin_experience' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+    Experiência
+  </a>
+  <a class="nav-item {% if section == 'messages' %}active{% endif %}" href="{% url 'admin_messages' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    Mensagens
+    {% if unread_messages %}<span style="background:var(--red);color:#fff;font-size:9px;padding:1px 6px;border-radius:20px;margin-left:auto;">{{ unread_messages }}</span>{% endif %}
+  </a>
+  <a class="nav-item" href="/" target="_blank">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Ver site
+  </a>
+
+  <div class="sidebar-footer">
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-logout">Sair da conta</button>
+    </form>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="page-title">Dashboard Analytics <span style="font-size:13px;color:var(--muted);font-weight:400;">— últimos 30 dias</span></div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Visitantes únicos
+      </div>
+      <div class="metric-value">{{ unique_visitors }}</div>
+      <div class="metric-sub">últimos 30 dias</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Total de visualizações
+      </div>
+      <div class="metric-value">{{ total_views }}</div>
+      <div class="metric-sub">últimos 30 dias</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        Hoje
+      </div>
+      <div class="metric-value">{{ today_views }}</div>
+      <div class="metric-sub">visualizações hoje</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Mensagens
+      </div>
+      <div class="metric-value">{{ unread_messages }}</div>
+      <div class="metric-sub">não lidas</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel">
+      <div class="panel-title">Visitantes — 30 dias</div>
+      <div class="chart-wrap"><canvas id="visitorChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-title">Dispositivos</div>
+      <div class="chart-wrap" style="display:flex;align-items:center;justify-content:center;">
+        <canvas id="deviceChart" style="max-width:160px;max-height:160px;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="panel">
+      <div class="panel-title">Páginas mais acessadas</div>
+      {% for page in top_pages %}
+      <div class="top-page-row">
+        <span class="top-page-path">{{ page.path }}</span>
+        <span class="top-page-count">{{ page.count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="panel">
+      <div class="panel-title">Países</div>
+      {% for c in countries %}
+      <div class="country-row">
+        <span class="country-name">{{ c.country|default:"Desconhecido" }}</span>
+        <span class="country-count">{{ c.count }}</span>
+      </div>
+      {% endfor %}
+      {% if not countries %}<p style="font-size:12px;color:var(--muted);">Nenhum dado de país ainda.</p>{% endif %}
+    </div>
+    <div class="panel">
+      <div class="panel-title">Navegadores</div>
+      {% for b in browsers %}
+      <div class="device-row">
+        <span class="device-label">{{ b.browser }}</span>
+        <div class="device-bar-wrap"><div class="device-bar" style="width:{{ b.count|floatformat:0 }}%;background:var(--cyan);"></div></div>
+        <span class="device-pct">{{ b.count }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Acessos recentes</div>
+    <table class="recent-table">
+      <thead>
+        <tr>
+          <th>Página</th>
+          <th>Dispositivo</th>
+          <th>Navegador</th>
+          <th>SO</th>
+          <th>Data/hora</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for view in recent_views %}
+        <tr>
+          <td>{{ view.path }}</td>
+          <td><span class="badge-device {{ view.device_type }}">{{ view.device_type }}</span></td>
+          <td>{{ view.browser }}</td>
+          <td>{{ view.os }}</td>
+          <td>{{ view.timestamp|date:"d/m H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const dailyData = {{ daily_data|safe }};
+const labels = dailyData.map(d => d.date);
+const views = dailyData.map(d => d.views);
+const uniques = dailyData.map(d => d.uniques);
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+};
+
+new Chart(document.getElementById('visitorChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [
+      {
+        label: 'Visualizações',
+        data: views,
+        borderColor: '#8b5cf6',
+        backgroundColor: '#8b5cf615',
+        fill: true,
+        tension: .4,
+        pointRadius: 0,
+        borderWidth: 2,
+      },
+      {
+        label: 'Únicos',
+        data: uniques,
+        borderColor: '#06b6d4',
+        backgroundColor: '#06b6d410',
+        fill: true,
+        tension: .4,
+        pointRadius: 0,
+        borderWidth: 2,
+      }
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    scales: {
+      x: { ticks: { color: '#475569', font: { size: 10 }, maxTicksLimit: 10 }, grid: { color: '#ffffff08' } },
+      y: { ticks: { color: '#475569', font: { size: 10 } }, grid: { color: '#ffffff08' } },
+    }
+  }
+});
+
+const deviceData = {{ devices|safe }};
+const deviceLabels = deviceData.map(d => d.device_type || 'outro');
+const deviceCounts = deviceData.map(d => d.count);
+
+new Chart(document.getElementById('deviceChart'), {
+  type: 'doughnut',
+  data: {
+    labels: deviceLabels,
+    datasets: [{
+      data: deviceCounts,
+      backgroundColor: ['#8b5cf6', '#06b6d4', '#10b981'],
+      borderWidth: 0,
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    cutout: '65%',
+  }
+});
+</script>
+</body>
+</html>

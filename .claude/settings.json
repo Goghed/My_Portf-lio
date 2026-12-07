@@ -1,0 +1,36 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(\\(Get-ItemProperty \"HKLM:\\\\SYSTEM\\\\CurrentControlSet\\\\Services\\\\postgresql-x64-17\"\\).ImagePath)",
+      "PowerShell($env:PGPASSWORD = \"Goghed20@\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\17\\\\bin\\\\psql.exe\" -U postgres -c \"CREATE DATABASE portfolio_db;\" 2>&1)",
+      "PowerShell($env:PGPASSWORD = \"Goghed20@\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\17\\\\bin\\\\psql.exe\" -U postgres -h 127.0.0.1 -c \"\\\\l\" 2>&1)",
+      "PowerShell($env:PGPASSWORD = \"Goghed20@\"; & \"C:\\\\Program Files\\\\PostgreSQL\\\\17\\\\bin\\\\psql.exe\" -U postgres -h 127.0.0.1 -c \"CREATE DATABASE portfolio_db;\" 2>&1)",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py migrate 2>&1)",
+      "Read(//c/Users/gog_e/Downloads/portfolio_edcarlos/**)",
+      "Read(//c/Users/gog_e/Downloads/**)",
+      "Read(//c/Users/gog_e/**)",
+      "PowerShell(Write-Output \\(Get-Location\\).Path)",
+      "PowerShell(Write-Output \\(Get-ChildItem -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\" | ForEach-Object { $_.Name }\\))",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\templates\" -Recurse | ForEach-Object { $_.FullName.Replace\\(\"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\\", \"\"\\) })",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py makemigrations 2>&1)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\apps\" -Recurse -Directory | ForEach-Object { $_.FullName.Replace\\(\"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\\", \"\"\\) })",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py makemigrations core projects skills experience analytics api 2>&1)",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py createsuperuser --username admin --email admin@portfolio.com --noinput 2>&1)",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py shell -c \"from django.contrib.auth import get_user_model; U = get_user_model\\(\\); u = U.objects.create_superuser\\('admin', 'admin@portfolio.com', 'admin123'\\) if not U.objects.filter\\(username='admin'\\).exists\\(\\) else None; print\\('Superuser ok'\\)\" 2>&1)",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py shell -c \"from django.contrib.auth import get_user_model; U = get_user_model\\(\\); u = U.objects.get\\(username='admin'\\); u.set_password\\('admin123'\\); u.save\\(\\); print\\('Senha definida com sucesso'\\)\" 2>&1)",
+      "PowerShell(Start-Process -FilePath \".\\\\venv\\\\Scripts\\\\python.exe\" -ArgumentList \"manage.py runserver\" -PassThru)",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py runserver)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\static\" -Recurse | ForEach-Object { $_.FullName.Replace\\(\"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\\", \"\"\\) })",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py collectstatic --noinput 2>&1)",
+      "PowerShell(New-Item -ItemType Directory -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\media\\\\cv\" -Force)",
+      "PowerShell(New-Item -ItemType Directory -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\media\\\\profile\" -Force)",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py check 2>&1)",
+      "PowerShell(.\\\\venv\\\\Scripts\\\\python manage.py makemigrations skills 2>&1)",
+      "PowerShell(New-Item -ItemType Directory -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\media\\\\certs\\\\badges\" -Force)",
+      "PowerShell(New-Item -ItemType Directory -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\media\\\\certs\\\\images\" -Force)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\mobile_app\" -Recurse | ForEach-Object { $_.FullName.Replace\\(\"C:\\\\Users\\\\gog_e\\\\Downloads\\\\portfolio_edcarlos\\\\portfolio\\\\mobile_app\\\\\", \"\"\\) } | Select-Object -First 50)",
+      "PowerShell(node --version 2>&1)",
+      "PowerShell(npm --version 2>&1)"
+    ]
+  }
+}
